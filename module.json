@@ -1,0 +1,22 @@
+{
+  "id": "dm-competences-hud",
+  "title": "Death March - Fiches lisibles, jets et HUD",
+  "description": "Fiches plus lisibles, compétences colorées selon leur caractéristique, recherche, profession affichée en entier, Chance et modificateurs personnalisés sur les jets, bandeau du bas abaissable.",
+  "version": "1.6.0",
+  "url": "https://github.com/SlymZCore/dm-competences-hud",
+  "manifest": "https://github.com/SlymZCore/dm-competences-hud/releases/latest/download/module.json",
+  "download": "https://github.com/SlymZCore/dm-competences-hud/releases/download/v1.6.0/dm-competences-hud.zip",
+  "compatibility": { "minimum": "14", "verified": "14.363" },
+  "relationships": {
+    "systems": [
+      { "id": "witcher-ttrpg-death-march", "type": "system", "compatibility": { "minimum": "1.5.3" } }
+    ]
+  },
+  "socket": true,
+  "esmodules": ["scripts/main.mjs"],
+  "styles": ["styles/module.css"],
+  "languages": [
+    { "lang": "fr", "name": "Français", "path": "lang/fr.json" },
+    { "lang": "en", "name": "English", "path": "lang/en.json" }
+  ]
+}

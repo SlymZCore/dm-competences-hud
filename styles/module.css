@@ -1,0 +1,576 @@
+/* Foundry loads module styles in a layer above the system's: plain rules win here.
+   !important is only for what sits outside the layers: the style tag the system injects
+   for its skills popover, and inline styles. */
+
+/* One colour per stat; the module settings override the --dmch-<stat> values. */
+[data-dmch-stat="int"]  { --dmch-c: var(--dmch-int, #e6cc4a); }
+[data-dmch-stat="ref"]  { --dmch-c: var(--dmch-ref, #62bdf5); }
+[data-dmch-stat="dex"]  { --dmch-c: var(--dmch-dex, #b788f5); }
+[data-dmch-stat="body"] { --dmch-c: var(--dmch-body, #ea6b66); }
+[data-dmch-stat="spd"]  { --dmch-c: var(--dmch-spd, #4cc9c4); }
+[data-dmch-stat="emp"]  { --dmch-c: var(--dmch-emp, #ee92c4); }
+[data-dmch-stat="cra"]  { --dmch-c: var(--dmch-cra, #4a6ee0); }
+[data-dmch-stat="will"] { --dmch-c: var(--dmch-will, #62c983); }
+[data-dmch-stat="luck"] { --dmch-c: var(--dmch-luck, #c9d2d8); }
+
+[data-dmch-hide] { display: none; }
+
+/* ── Skill colours ───────────────────────────────────────────────────────── */
+[data-dmch-stat] :is(
+  .wcs-skill-group-head, .wcs-skill-name, .wcs-skill-total,
+  .wdm-skill-name, .wdm-skill-total,
+  .wou-chr-skill-head, .wou-chr-skill-name, .wou-chr-skill-total,
+  .wcs-prof-skill, .wcs-prof-stat, .wou-chr-prof-name, .wou-chr-prof-stat
+),
+.wdm-skill-group[data-dmch-stat] > h3 {
+  color: var(--dmch-c);
+}
+#wou-skills-pop [data-dmch-stat] :is(.num, .nm, .name, .total, .stat-tag) { color: var(--dmch-c) !important; }
+/* The system forces the color of these tabs from its lower layer, which cannot be outranked. */
+#wou-skills-pop .wou-sp-tab[data-dmch-stat] { -webkit-text-fill-color: var(--dmch-c); }
+[data-dmch-stat] :is(.wcs-skill-group-head, .wou-chr-skill-head),
+.wdm-skill-group[data-dmch-stat] > h3 {
+  border-bottom-color: color-mix(in srgb, var(--dmch-c) 45%, transparent);
+}
+.wdm-skill-group[data-dmch-stat] > h3::before { background: var(--dmch-c); }
+.wdm-skill-group[data-dmch-stat] .wdm-skill-row { border-left-color: var(--dmch-c); }
+.wdm-skill-group[data-dmch-stat] .wdm-skill-total {
+  border-bottom-color: color-mix(in srgb, var(--dmch-c) 45%, transparent);
+}
+#wou-skills-pop .wou-sp-tab[data-dmch-stat].is-active::after {
+  background: var(--dmch-c);
+  box-shadow: 0 0 0.375rem var(--dmch-c);
+}
+
+/* Untrained skills keep their stat colour, only quieter. */
+#wou-character [data-dmch-stat] .is-zero :is(.wou-chr-skill-name, .wou-chr-skill-total),
+#wou-character .is-zero[data-dmch-stat] :is(.wou-chr-prof-name, .wou-chr-prof-stat) {
+  color: color-mix(in srgb, var(--dmch-c) 78%, #000);
+}
+#wou-skills-pop [data-dmch-stat] .zero :is(.name, .total) {
+  color: color-mix(in srgb, var(--dmch-c) 78%, #000) !important;
+}
+/* The system marked profession skills by tinting their name; keep them apart by weight. */
+#wou-character .wou-chr-skill.is-prof .wou-chr-skill-name { font-weight: 700; }
+
+[data-dmch-stat] :is(.wcs-skill-name, .wdm-skill-name, .wou-chr-skill-name):hover { filter: brightness(1.3); }
+
+/* ── Search bar ──────────────────────────────────────────────────────────── */
+dm-skill-search {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.375rem 0.625rem;
+  margin-bottom: 0.625rem;
+  font-family: var(--wdm-font-display);
+  font-size: calc(0.6875rem * var(--wdm-tf, 1));
+  letter-spacing: 0.04em;
+  text-transform: none;
+}
+#wou-character .wou-chr-ip-banner { flex-wrap: wrap; }
+#wou-character dm-skill-search { margin: 0 0 0 auto; }
+/* The system gives the spare height to the "points spent" line, which drifts down once
+   a search shortens the list below it: give it to the list instead. */
+#wou-character .wou-chr-sub-stats:has(> :nth-child(3)) { grid-template-rows: auto auto 1fr; }
+
+dm-skill-search .dmch-field {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  width: 13rem;
+}
+dm-skill-search .dmch-field > i {
+  position: absolute;
+  left: 0.5rem;
+  color: var(--wdm-ink-dim, #8c8579);
+  pointer-events: none;
+}
+body dm-skill-search .dmch-field > input {
+  width: 100%;
+  height: 1.625rem;
+  margin: 0;
+  padding: 0 1.75rem;
+  color: var(--wdm-ink-bright, #e8dcc0);
+  background: rgb(8 7 6 / 0.5);
+  border: 1px solid rgb(from var(--wdm-divider, #8c8579) r g b / 0.35);
+  border-radius: 2px;
+  font: inherit;
+  text-align: left;
+}
+body dm-skill-search .dmch-field > input:focus {
+  outline: none;
+  border-color: var(--wdm-amber-bright, #d6a050);
+}
+body dm-skill-search button {
+  width: auto;
+  min-width: 0;
+  height: 1.375rem;
+  min-height: 0;
+  margin: 0;
+  font: inherit;
+  line-height: 1;
+  cursor: pointer;
+}
+body dm-skill-search .dmch-clear {
+  position: absolute;
+  right: 0.125rem;
+  padding: 0 0.4375rem;
+  color: var(--wdm-ink-dim, #8c8579);
+  background: none;
+  border: none;
+  box-shadow: none;
+}
+body dm-skill-search .dmch-clear:hover { color: var(--wdm-ink-bright, #e8dcc0); }
+body dm-skill-search .dmch-clear[hidden] { display: none; }
+
+dm-skill-search .dmch-chips { display: inline-flex; flex-wrap: wrap; gap: 0.25rem; }
+body dm-skill-search .dmch-chips > button {
+  padding: 0 0.4375rem;
+  color: var(--dmch-c);
+  background: color-mix(in srgb, var(--dmch-c) 10%, transparent);
+  border: 1px solid color-mix(in srgb, var(--dmch-c) 45%, transparent);
+  border-radius: 2px;
+  box-shadow: none;
+  font-weight: 700;
+}
+body dm-skill-search .dmch-chips > button:hover {
+  background: color-mix(in srgb, var(--dmch-c) 25%, transparent);
+}
+body dm-skill-search .dmch-chips > button[aria-pressed="true"] {
+  color: #14110c;
+  background: var(--dmch-c);
+}
+body dm-skill-search button:focus-visible { outline: 1px solid var(--wdm-ink-bright, #e8dcc0); }
+dm-skill-search .dmch-empty { color: var(--wdm-ink-dim, #8c8579); font-style: italic; }
+dm-skill-search .dmch-empty:empty { display: none; }
+
+/* ── Bottom bar ──────────────────────────────────────────────────────────── */
+/* Raised: a round button in the bar's empty right margin, mirroring the GM eye. */
+body #wou-dock > .dmch-dock-toggle {
+  position: absolute;
+  top: 50%;
+  right: 0.625rem;
+  transform: translateY(-50%);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.125rem;
+  height: 2.125rem;
+  min-height: 0;
+  margin: 0;
+  padding: 0;
+  color: var(--wdm-amber-bright, #c8a878);
+  background: rgb(from var(--wdm-bg, #0a0908) r g b / 0.99);
+  border: 1px solid var(--wdm-amber, #a88450);
+  border-radius: 50%;
+  box-shadow: none;
+  font-size: 0.8125rem;
+  cursor: pointer;
+  /* Foundry animates every button property: the switch between shapes would show. */
+  transition: none;
+}
+body #wou-dock > .dmch-dock-toggle:hover {
+  color: var(--wdm-ink-bright, #e8cfa0);
+  background: rgb(40 30 20 / 0.95);
+  box-shadow: 0 0 0.5rem rgb(200 168 120 / 0.45);
+}
+
+/* Lowered: only a thin strip is left, and all of it raises the bar again. */
+body.dmch-dock-lowered #wou-dock {
+  height: 1.125rem;
+  min-height: 0;
+  padding: 0;
+}
+body.dmch-dock-lowered #wou-dock > :not(.dmch-dock-toggle) { display: none; }
+body.dmch-dock-lowered #wou-dock > .dmch-dock-toggle {
+  inset: 0;
+  transform: none;
+  width: 100%;
+  height: 100%;
+  border: none;
+  border-radius: 0;
+  background: none;
+}
+/* The system centres the GM eye on the bar: keep it fully on screen. */
+body.dmch-dock-lowered #wou-gm-fab { top: auto !important; bottom: 0.25rem !important; }
+/* The skills popover hangs from a button that is no longer there. */
+body.dmch-dock-lowered #wou-skills-pop { clip-path: inset(100%); pointer-events: none; }
+
+/* ── Readability ─────────────────────────────────────────────────────────── */
+/* The system derives every text size from --wdm-tf and every text colour from the ink
+   tokens: enlarge the first, lighten the others. */
+#wou-character, .wcs-sheet, .wdm-actor-sheet {
+  --wdm-ink-faint: #969082;
+  --wdm-ink-dim: #b9b2a2;
+  --wdm-ink: #d3cdba;
+  --wdm-ink-hi: #ebe5d3;
+}
+.wcs-sheet, .wdm-actor-sheet { --wdm-tf: calc(var(--wdm-scale, 1) * var(--dmch-text, 1.15)); }
+/* Not the top of the panel: its labels have no room to grow. */
+#wou-character :is(.wou-chr-sub, .wou-chr-pane-wounds, .wou-chr-pane-biography) {
+  --wdm-tf: calc(var(--wdm-scale, 1) * var(--dmch-text, 1.15) * var(--wdm-fs-character, 1) * var(--wdm-chrome-bars-scale, 1)
+    / var(--wdm-size-character, var(--wdm-chrome-bars-scale, 1)));
+}
+
+/* A shorter header, for a taller page below it. */
+.wcs-title { display: none; }
+.wcs-hud { grid-template-columns: 10.5rem 1fr; }
+.wcs-portrait { width: 10.5rem; height: 10.5rem; }
+.wcs-hud-right { gap: 0.3125rem; }
+.wcs-vitals { gap: 0.125rem; }
+.wcs-vital .wcs-vital-cur, .wcs-track > input { height: 1.375rem; }
+.wcs-total-row { margin: -0.375rem 0 -0.25rem; }
+.wcs-statblock { padding: 0.25rem 0; }
+.wcs-panels { margin-top: 0; padding-top: 0.625rem; }
+
+/* Skills: whole names, on plain rows instead of a stack of boxes. */
+.wcs-skill-groups { columns: 15.5rem; column-gap: 1rem; }
+.wcs-skill-line { padding: 0.125rem 0.25rem; border-radius: 2px; }
+.wcs-skill-line:nth-child(odd), #wou-character .wou-chr-skill:nth-child(odd) { background: rgb(255 255 255 / 0.03); }
+.wcs-skill-line:hover, #wou-character .wou-chr-skill:hover { background: rgb(255 255 255 / 0.08); }
+.wcs-skill-line .wcs-skill-name, .wdm-skill-row .wdm-skill-name {
+  justify-content: flex-start;
+  height: auto;
+  min-height: 1.375rem;
+  padding: 0.125rem 0.25rem;
+  border: none;
+  background: none;
+  box-shadow: none;
+  font-family: var(--wdm-font-body);
+  font-size: calc(0.8125rem * var(--wdm-tf, 1));
+  font-weight: 500;
+  letter-spacing: 0.01em;
+  line-height: 1.2;
+  text-align: left;
+  text-transform: none;
+  white-space: normal;
+}
+.wcs-skill-group-head, #wou-character .wou-chr-skill-head { font-size: calc(0.8125rem * var(--wdm-tf, 1)); letter-spacing: 0.12em; }
+#wou-character .wou-chr-skill-name { white-space: normal; line-height: 1.2; }
+#wou-character .wou-chr-skills-grid { columns: 18rem 4; }
+
+/* Order of the stats: INT | REF, DEX, WILL | EMP, BODY, CRA. The rows are the places where a block of
+   any column ends, so that each column stacks without gaps. A narrow view or a search goes back to a
+   plain flow, where REF is still above DEX and BODY above CRA. */
+.wcs-panel[data-tab="skills"], .wdm-tab-panel[data-tab="skills"], #wou-character .wou-chr-skills-scroll {
+  container: dmch-skills / inline-size;
+}
+.wdm-skills-groups { display: block; columns: 17.5rem; column-gap: 1.5rem; }
+.wdm-skills-groups > .wdm-skill-group { break-inside: avoid; margin-bottom: 0.625rem; }
+@container dmch-skills (min-width: 55rem) {
+  :is(.wcs-skill-groups, .wdm-skills-groups, #wou-character .wou-chr-skills-grid):not(:has(> [data-dmch-hide])) {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 0 1.5rem;
+    align-items: start;
+    > [data-dmch-stat="int"] { grid-area: 1 / 1 / 6; }
+    > [data-dmch-stat="ref"] { grid-area: 1 / 2; }
+    > [data-dmch-stat="dex"] { grid-area: 2 / 2 / 5; }
+    > [data-dmch-stat="will"] { grid-area: 5 / 2; }
+    > [data-dmch-stat="emp"] { grid-area: 1 / 3 / 3; }
+    > [data-dmch-stat="body"] { grid-area: 3 / 3; }
+    > [data-dmch-stat="cra"] { grid-area: 4 / 3 / 6; }
+  }
+}
+
+/* Character sheet: thin rows, so that every skill fits in the usual window. */
+.wcs-panel[data-tab="skills"] {
+  .wcs-skill-line { grid-template-columns: 1.125rem 1.25rem 1fr auto auto auto; gap: 0.25rem; min-height: 1.5625rem; padding-block: 0; }
+  .wcs-skill-cat { width: 1.125rem; height: 1rem; min-height: 0; padding: 0; font-size: 0.5625rem; letter-spacing: 0; line-height: 1; }
+  .wcs-skill-rank { width: 1.25rem; height: 1.25rem; min-height: 0; padding: 0; }
+  .wcs-skill-line .wcs-skill-name { min-height: 0; padding: 0 0.125rem; line-height: 1.1; }
+  .is-difficult .wcs-skill-name::after { content: none; }   /* the name already starts with "(2)" */
+  .wcs-skill-mod[data-dmch-zero] { display: none; }
+  .wcs-skill-group { margin-bottom: 0.5rem; }
+  .wcs-skill-group-head { margin-bottom: 0.0625rem; padding-bottom: 0; line-height: 1.25; }
+  dm-skill-search { margin: 0 0 0.25rem; padding: 0; }
+  dm-skill-search .dmch-field > input, dm-skill-search .dmch-chips > button { height: 1.375rem; min-height: 0; padding-block: 0; }
+}
+@container dmch-skills (min-width: 41rem) {
+  .wcs-skill-groups:not(:has(> [data-dmch-hide])) {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 0 0.75rem;
+    align-items: start;
+    > [data-dmch-stat="int"] { grid-area: 1 / 1 / 6; }
+    > [data-dmch-stat="ref"] { grid-area: 1 / 2; }
+    > [data-dmch-stat="dex"] { grid-area: 2 / 2 / 5; }
+    > [data-dmch-stat="will"] { grid-area: 5 / 2; }
+    > [data-dmch-stat="emp"] { grid-area: 1 / 3 / 3; }
+    > [data-dmch-stat="body"] { grid-area: 3 / 3; }
+    > [data-dmch-stat="cra"] { grid-area: 4 / 3 / 6; }
+  }
+}
+
+/* Luck: what is left out of the maximum. */
+.dmch-luck {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.1875rem;
+  color: var(--wdm-gilt-hi);
+  font-family: var(--wdm-font-display);
+  font-size: calc(1.0625rem * var(--wdm-tf, 1));
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.dmch-luck.is-long { gap: 0.0625rem; font-size: calc(0.6875rem * var(--wdm-tf, 1)); }
+.wcs-stat.is-luck .dmch-luck > .wcs-stat-val { flex: none; width: auto; min-width: 1ch; field-sizing: content; font-size: inherit; text-align: left; }
+.wcs-stat.is-luck .dmch-luck > .wcs-stat-val:has(+ .dmch-luck-max) { display: none; }
+.dmch-luck:is(:hover, :focus-within) {
+  > .wcs-stat-val:has(+ .dmch-luck-max) { display: block; }
+  > .dmch-luck-max { display: none; }
+}
+.dmch-luck ~ .wcs-stat-mod:has(.mod-zero) { visibility: hidden; }
+
+/* ── Character sheet with its details in a left column ───────────────────── */
+.dmch-side-column .wcs-sheet { container: dmch-sheet / inline-size; }
+@container dmch-sheet (min-width: 50rem) {
+  .dmch-side-column .wcs-sheet[data-sheet-view="sheet"] > .wcs-view[data-view="sheet"] {
+    display: grid;
+    flex: 1 1 0;
+    min-height: 0;
+    /* The tabs share the first row with the top of the column; the portrait and trackers take what is left. */
+    grid-template: auto auto auto minmax(0, 1fr) / 13.25rem minmax(0, 1fr);
+    gap: 0 0.75rem;
+
+    .wcs-tabs { grid-area: 1 / 2; }
+    .wcs-panels { grid-area: 2 / 2 / 5; margin-top: 0.25rem; }
+    .wcs-tab { min-width: 0; min-height: 0; height: 1.5rem; padding: 0 0.125rem; letter-spacing: 0.04em; }
+    .wcs-tab i { display: none; }
+
+    .wcs-statblock { grid-area: 1 / 1 / 3; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 0.1875rem; padding: 0; border: 0; }
+    .wcs-stat { position: relative; gap: 0; padding: 0.125rem 0; }
+    .wcs-stat-abbr { letter-spacing: 0; }
+    .wcs-stat.is-attr .wcs-stat-modified, .wcs-stat-val { height: 1.375rem; font-size: calc(1.0625rem * var(--wdm-tf, 1)); line-height: 1.375rem; }
+    .wcs-stat-mod { display: none; }
+    /* Base value and its buttons, in place of the total while the stat is pointed at. */
+    .wcs-stat.is-attr .wcs-stat-baserow { position: absolute; inset: auto 0 0.125rem; justify-content: space-between; gap: 0; height: 1.375rem; opacity: 0; }
+    .wcs-stat.is-attr .wcs-stat-adjust { width: 0.8125rem; height: 1.375rem; font-size: 0.5625rem; }
+    .wcs-stat.is-attr .wcs-stat-base { min-width: 0; font-size: calc(0.8125rem * var(--wdm-tf, 1)); color: var(--wdm-ink-hi); }
+    .wcs-stat.is-attr:hover .wcs-stat-baserow { opacity: 1; }
+    .wcs-stat.is-attr:hover .wcs-stat-modified { visibility: hidden; }
+
+    .wcs-total-row { grid-area: 3 / 1; margin: 0.125rem 0 0.25rem; }
+    .wcs-track-total { letter-spacing: 0.04em; }
+
+    .wcs-hud { grid-area: 4 / 1; display: block; overflow: hidden auto; scrollbar-width: thin; }
+    .wcs-portrait { width: 100%; height: 8.5rem; margin-bottom: 0.25rem; }
+    .wcs-portrait > img { object-position: 50% 20%; }
+    .wcs-hud-right { gap: 0.375rem; }
+    .wcs-name-row { display: contents; }
+    .wcs-name { order: 1; flex: none; width: 100%; height: 1.625rem; border: 0; padding: 0; font-size: calc(1.0625rem * var(--wdm-tf, 1)); }
+    .wcs-identity { order: 2; gap: 0.0625rem 0.5rem; }
+    .wcs-tag-row { order: 3; gap: 0.25rem 0.5rem; }
+    .wcs-actions { width: 100%; margin: 0; gap: 0; justify-content: space-between; }
+    .wcs-btn { width: 1.4375rem; height: 1.4375rem; font-size: 0.75rem; }
+    .wcs-vitals-row { order: 4; flex-direction: column; align-items: stretch; gap: 0.375rem; margin: 0; }
+    .wcs-vitals-col { flex: none; }
+    .wcs-vital { grid-template-columns: 4.625rem 1.5rem minmax(0, 1fr) auto auto; gap: 0.1875rem; }
+    .wcs-vital-lbl { letter-spacing: 0; }
+    .wcs-vital .wcs-vital-cur { height: 1.1875rem; }
+    .wcs-vital > span:empty { display: none; }
+    .wcs-derived { display: grid; grid-template-columns: 1fr 1fr; gap: 0.0625rem 0.625rem; }
+    .wcs-pill { justify-content: space-between; gap: 0.125rem; min-width: 0; padding: 0; border: 0; background: none; white-space: nowrap; }
+    .wcs-pill .lbl { letter-spacing: 0; }
+    .wcs-pill .val { font-size: calc(0.75rem * var(--wdm-tf, 1)); }
+    .wcs-trackers { order: 5; flex-direction: column; flex-wrap: nowrap; gap: 0; padding-top: 0.25rem; }
+    .wcs-death { order: 6; margin-top: -0.25rem; }
+    .wcs-track, .wcs-death { display: flex; gap: 0.25rem; letter-spacing: 0.04em; }
+    .wcs-track > i:first-child { flex: none; }
+    .wcs-track > i:first-child + :is(a, input) { margin-left: auto; }
+    .wcs-track > input { width: 1.75rem; height: 1.25rem; min-height: 0; }
+    .wcs-track > .wcs-track-cap { flex: none; }
+    .wcs-track-satiety > .wcs-track-cap { margin-left: auto; }
+    .wcs-death > .fa-skull { order: -1; width: 0.75rem; text-align: center; }
+    .wcs-death > .fa-skull + span { order: -1; margin-right: auto; }
+  }
+}
+
+/* Weapons, armor and spells: the name first, whole, with the room it needs. */
+.wcs-item-row button.wcs-item-name, .wcs-spell-row .wcs-spell-name {
+  flex: 1 1 11rem;
+  justify-content: flex-start;
+  width: auto;
+  height: auto;
+  min-height: 1.625rem;
+  border-width: 0;
+  box-shadow: none;
+  font-family: var(--wdm-font-body);
+  font-size: calc(0.875rem * var(--wdm-tf, 1));
+  letter-spacing: 0.01em;
+  line-height: 1.2;
+  text-align: left;
+  text-transform: none;
+  white-space: normal;
+}
+.wcs-spell-row[data-school] .wcs-spell-name { border-left-width: 2px; }
+.wcs-item-row .wcs-hand-select { flex: none; width: auto; }
+.wcs-stat-chip .lbl { font-size: calc(0.625rem * var(--wdm-tf, 1)); color: var(--wdm-amber-hi); }
+.wcs-bg-grid { grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr)); }
+
+/* ── Profession, always unfolded ─────────────────────────────────────────── */
+.wcs-prof-head, #wou-character .wou-chr-prof-box-head { pointer-events: none; cursor: default; }
+#wou-character .wou-chr-prof-box-head :is(button, .wou-chr-prof-stat, .wou-chr-prof-lock) { pointer-events: auto; }
+.wcs-prof-caret, #wou-character .wou-chr-prof-caret { display: none; }
+#wou-character .wou-chr-prof-box-head { grid-template-columns: minmax(0, 1fr); grid-auto-flow: column; grid-auto-columns: auto; }
+
+.wcs-prof-item:not(.is-defining) { padding: 0.375rem 0; }
+.wcs-prof-item + .wcs-prof-item { border-top: 1px solid rgb(from var(--wdm-divider, #8c8579) r g b / 0.2); }
+.wcs-prof-row .wcs-prof-head {
+  height: auto;
+  min-height: 1.375rem;
+  padding: 0;
+  border: none;
+  background: none;
+  box-shadow: none;
+  text-transform: none;
+  letter-spacing: 0.01em;
+}
+.wcs-prof-row .wcs-prof-skill, #wou-character .wou-chr-prof-box .wou-chr-prof-name {
+  font-family: var(--wdm-font-body);
+  font-size: calc(0.875rem * var(--wdm-tf, 1));
+  font-weight: 700;
+  line-height: 1.2;
+  text-align: left;
+  white-space: normal;
+}
+.wcs-prof-def, #wou-character .wou-chr-prof-def {
+  max-height: none;
+  padding: 0.375rem 0.625rem;
+  color: var(--wdm-ink);
+  font-size: calc(0.8125rem * var(--wdm-tf, 1));
+  line-height: 1.5;
+}
+.wcs-prof-item[data-dmch-stat] .wcs-prof-def { border-left-color: color-mix(in srgb, var(--dmch-c) 60%, transparent); }
+/* Locked skills stay legible: the padlock already says it. */
+#wou-character .wou-chr-prof-box.is-locked { opacity: 0.85; filter: none; }
+
+/* The tree first; the description of the profession, often longer than a page, below it. */
+.wcs-sheet[data-active-tab="profession"] .wcs-panel[data-tab="profession"] { display: flex; flex-direction: column; }
+.wcs-panel[data-tab="profession"] > :first-child { order: -2; }
+.wcs-panel[data-tab="profession"] > :is(.wcs-prof-tree, dm-profession-text) { order: -1; }
+
+/* Formatted descriptions: book-like headings, lists and tables at the size of the text. */
+.wcs-feature-desc, dm-profession-text { font-size: calc(0.8125rem * var(--wdm-tf, 1)); line-height: 1.5; }
+dm-profession-text {
+  margin-bottom: 0.75rem;
+  display: block;
+  padding: 0.75rem 1rem;
+  color: var(--wdm-ink);
+  background: rgb(8 7 6 / 0.4);
+  border: 1px solid rgb(from var(--wdm-divider, #8c8579) r g b / 0.2);
+  font-family: var(--wdm-font-body);
+}
+:is(.wcs-prof-def, .wcs-feature-desc, .wou-chr-prof-def, dm-profession-text) {
+  & :is(h1, h2, h3, h4, h5, h6) {
+    margin: 0.75em 0 0.25em;
+    padding: 0;
+    border: none;
+    color: var(--wdm-amber-bright, #d6a050);
+    font-family: var(--wdm-font-display);
+    font-size: 1.0625em;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    line-height: 1.25;
+    text-transform: none;
+  }
+  & h1 { font-size: 1.375em; }
+  & h2 { font-size: 1.1875em; }
+  & > :first-child { margin-top: 0; }
+  & > :last-child { margin-bottom: 0; }
+  & p { margin: 0 0 0.5em; }
+  & :is(ul, ol) { margin: 0.25em 0 0.625em; padding-left: 1.25em; }
+  & li { margin: 0 0 0.25em; }
+  & blockquote { margin: 0 0 0.75em; padding: 0 0 0 0.75em; border-left: 2px solid var(--wdm-amber-dim, #6e5224); }
+  & table {
+    width: 100%;
+    margin: 0.5em 0 0.75em;
+    border: 1px solid rgb(from var(--wdm-divider, #8c8579) r g b / 0.4);
+    border-collapse: collapse;
+    background: none;
+    color: inherit;
+    font-size: 0.9375em;
+    line-height: 1.35;
+  }
+  & :is(th, td) {
+    padding: 0.3125em 0.5em;
+    border: 1px solid rgb(from var(--wdm-divider, #8c8579) r g b / 0.3);
+    text-align: left;
+    vertical-align: top;
+  }
+  & th { color: var(--wdm-amber-bright, #d6a050); background: rgb(from var(--wdm-amber-hi, #c8a878) r g b / 0.12); font-weight: 700; }
+  & tr:nth-child(even) td { background: rgb(255 255 255 / 0.03); }
+}
+:is(.wcs-feature-desc, dm-profession-text) > ul { columns: 16rem; }
+
+/* ── Luck and modifiers in the roll windows ──────────────────────────────── */
+/* Long windows scroll above the bar, their buttons staying in view. */
+.application.dmch-roll-window { max-height: calc(100vh - var(--wdm-dock-h, 6rem) - 1rem); }
+.dmch-roll-window .dialog-form { display: flex; flex-direction: column; min-height: 0; overflow: hidden; }
+.dmch-roll-window .dialog-content { min-height: 0; overflow-y: auto; }
+.dmch-roll-window :is(.dmch-roll, .form-footer) { flex: none; }
+.dmch-roll-manual { display: flex; align-items: center; justify-content: space-between; gap: 0.75rem; }
+.dmch-roll-manual > input { flex: 0 0 5rem; text-align: center; }
+.dmch-roll {
+  display: flex;
+  flex-direction: column;
+  gap: 0.375rem;
+  margin: 0.25rem 0;
+  padding: 0.5rem 0.625rem;
+  color: var(--wdm-ink-hi, #cac4b0);
+  background: rgb(8 7 6 / 0.45);
+  border: 1px solid rgb(from var(--wdm-divider, #8c8579) r g b / 0.3);
+  font-size: 0.8125rem;
+}
+.dmch-roll[hidden], .dmch-roll-list:empty, .dmch-roll-sum:empty { display: none; }
+.dmch-roll label { display: flex; flex: 1; align-items: center; gap: 0.5rem; min-width: 0; margin: 0; cursor: pointer; }
+.dmch-roll label:has(:disabled) { opacity: 0.55; cursor: not-allowed; }
+.dmch-roll input[type="checkbox"] { flex: none; margin: 0; }
+.dmch-roll-name { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.dmch-roll-value { flex: none; font-weight: 700; font-variant-numeric: tabular-nums; }
+.dmch-roll-luck { font-weight: 700; }
+.dmch-roll-luck > i { color: #62c983; }
+.dmch-roll summary { cursor: pointer; }
+.dmch-roll-list { display: flex; flex-direction: column; gap: 0.25rem; max-height: 10rem; margin: 0.375rem 0; overflow-y: auto; }
+.dmch-roll-item, .dmch-roll-add { display: flex; align-items: center; gap: 0.5rem; }
+.dmch-roll-add > input[type="text"] { flex: 1; min-width: 0; }
+.dmch-roll-add > input[type="number"] { flex: 0 0 4rem; text-align: center; }
+.dmch-roll button { flex: none; width: auto; min-height: 0; height: 1.75rem; margin: 0; padding: 0 0.625rem; }
+.dmch-roll .dmch-roll-remove { height: 1.375rem; padding: 0 0.375rem; border: none; background: none; box-shadow: none; opacity: 0.6; }
+.dmch-roll .dmch-roll-remove:hover { opacity: 1; }
+.dmch-roll-sum { color: var(--wdm-amber-bright, #d6a050); font-weight: 700; }
+
+/* ── Monster abilities ───────────────────────────────────────────────────── */
+.wdm-ability-row textarea, .wdm-vuln-row textarea { field-sizing: content; min-height: 1.75rem; line-height: 1.4; }
+.wdm-vuln-row { align-items: start; }
+.wdm-vuln-row textarea {
+  width: 100%;
+  color: var(--wdm-ink-hi);
+  background: rgb(from var(--wdm-bg, #0a0908) r g b / 0.35);
+  border: 1px solid rgb(from var(--wdm-divider, #8c8579) r g b / 0.2);
+  font-family: var(--wdm-font-body);
+  font-size: calc(0.75rem * var(--wdm-tf, 1));
+  resize: vertical;
+}
+.wdm-row-actions .dmch-use {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+  width: auto;
+  height: 1.5rem;
+  min-height: 0;
+  margin: 0;
+  padding: 0 0.5rem;
+  color: var(--wdm-amber-bright, #d6a050);
+  font-size: calc(0.6875rem * var(--wdm-tf, 1));
+}
+.wdm-row-actions .dmch-use.is-off { color: var(--wdm-ink-dim); }
+.dmch-ability p { margin: 0.25rem 0; }
+.dmch-ability-targets { margin: 0.375rem 0 0; padding: 0; list-style: none; }
+.dmch-ability-targets > li { display: flex; flex-wrap: wrap; align-items: center; gap: 0.375rem; margin: 0 0 0.25rem; }
+.dmch-ability-targets span { flex: 1 1 6rem; font-weight: 700; }
+.dmch-ability-targets button { flex: none; width: auto; height: 1.625rem; min-height: 0; margin: 0; padding: 0 0.5rem; }
+.dmch-ability-targets .is-safe { color: #62c983; }
+.dmch-ability-targets .is-hit { color: #ea6b66; }
